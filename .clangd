@@ -1,0 +1,16 @@
+Hover:
+  ShowAKA: true
+
+---
+If:
+  PathMatch: [.*\.h]
+CompileFlags:
+  Add: [-std=c23, -xc-header]
+  Remove: [-x]
+
+---
+If:
+  PathMatch: [.*\.c]
+CompileFlags:
+  Add: [-std=c23, -xc]
+  Remove: [-x]
