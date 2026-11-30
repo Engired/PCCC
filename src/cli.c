@@ -20,24 +20,34 @@ typedef struct ErrInfo {
 // NOTE: This is a nonstandard extension.
 extern const char *__progname;
 
-static const char *cli_describe_err(const cli_errtype_t code) {
+static
+const char *cli_describe_err(const cli_errtype_t code) {
 	switch (code) {
-		case MISSING_FILE: return "missing file";
-		case MISSING_OPERAND: return "missing operand for option '%s'";
-		case INVALID_OPERAND: return "invalid operand '%2$s' for option '%1$s'";
-		default: return "ice: undocumented cli error type";
-	};
+		case MISSING_FILE:
+			return "missing file";
+		case MISSING_OPERAND:
+			return "missing operand for option '%s'";
+		case INVALID_OPERAND:
+			return "invalid operand '%2$s' for option '%1$s'";
+		default:
+			return "ice: undocumented cli error type";
+	}
 }
 
-static void cli_report_error(const cli_errinfo_t error, bool fatal) {
+static
+void cli_report_error(const cli_errinfo_t error, bool fatal) {
 	// TODO: Colours
 	fprintf(stderr, "%s: %s: ", __progname, fatal ? "fatal error" : "error");
 	fprintf(stderr, cli_describe_err(error.errcode), error.arg, error.value);
 	putc('\n', stderr);
 }
 
-static void
-parse_cstd(struct cli_t *dst, const char *const arg, const char *const value) {
+static
+void parse_cstd(
+		struct cli_t *dst,
+		const char *const arg,
+		const char *const value
+) {
 	enum cstd_t result;
 	// TODO: Could probably make this more efficient via manually comparing the
 	// two bytes instead of doing `strncmp` this many times.
@@ -57,12 +67,13 @@ parse_cstd(struct cli_t *dst, const char *const arg, const char *const value) {
 		result = C2Y;
 	} else {
 		cli_report_error(
-			(cli_errinfo_t) {
-				.arg = arg, .value = value, .errcode = INVALID_OPERAND },
-			false
+				(cli_errinfo_t) { .arg = arg,
+						.value = value,
+						.errcode = INVALID_OPERAND },
+				false
 		);
 		return;
-	};
+	}
 	dst->cstd = result;
 }
 
@@ -74,82 +85,93 @@ struct cli_t cli_parse(const int argc, const char *argv[static argc + 1]) {
 	};
 	if (argc == 0) {
 		cli_report_error(
-			(cli_errinfo_t) {
-				.arg = NULL, .value = NULL, .errcode = MISSING_FILE },
-			true
+				(cli_errinfo_t) { .arg = NULL, .value = NULL, .errcode = MISSING_FILE },
+				true
 		);
 		_exit(1);
-	};
+	}
 	bool seen_double_dash = false;
 	while (argv != NULL) {
 		const char *const arg = *argv++;
-		if (arg == NULL) { break; };
+		if (arg == NULL) {
+			break;
+		}
 		if (seen_double_dash) {
 			// Handle as operand
 			continue;
-		};
+		}
 		if (*arg != '-') {
 			// Handle as operand
 			continue;
-		};
+		}
 		if (strncmp(arg, "-std=", 5) == 0) {
 			const char *const value = arg + 5;
 			if (*value == 'c') {
 				dst.pedantic_gnu = true;
 				parse_cstd(&dst, arg, value + 1);
 				continue;
-			};
+			}
 			if (strncmp(value, "gnu", 3) == 0) {
 				dst.pedantic_gnu = false;
 				parse_cstd(&dst, arg, value + 3);
 				continue;
-			};
+			}
 			cli_report_error(
-				(cli_errinfo_t) { .arg = arg,
-								  .value = value,
-								  .errcode = strlen(value) ? MISSING_OPERAND
-														   : INVALID_OPERAND },
-				false
+					(cli_errinfo_t) { .arg = arg,
+							.value = value,
+							.errcode = strlen(value) ? MISSING_OPERAND : INVALID_OPERAND },
+					false
 			);
 			continue;
-		};
+		}
 		if (strncmp(arg, "-O", 2) == 0) {
 			char value = *(arg + 2);
-			if (value == '=') { value = *(arg + 3); };
 			switch (value) {
-				case '\0': [[fallthrough]];
-				case '0': {
+				case '\0':
+					[[fallthrough]];
+				case '0':
 					dst.opt = NONE;
 					break;
-				};
-				case '1': {
+				case '1':
 					dst.opt = MINIMAL;
 					break;
-				};
-				case '2': {
+				case '2':
 					dst.opt = MODERATE;
 					break;
-				};
-				case '3': {
+				case '3':
 					dst.opt = MAXIMUM;
 					break;
-				};
-				case 's': {
+				case 's':
 					dst.opt = SIZE;
 					break;
-				};
-				default: {
+				default:
 					cli_report_error(
-						(cli_errinfo_t) { .arg = arg,
-										  .value = arg + 2,
-										  .errcode = INVALID_OPERAND },
-						false
+							(cli_errinfo_t) {
+									.arg = arg,
+									.value = arg + 2,
+									.errcode = INVALID_OPERAND,
+							},
+							false
 					);
+					// try next arg (non-fatal error)
 					continue;
-				};
-			};
+			}
+
+			// NOTE: since we're being strict, we can and should do this
+			if (value != '\0' && *(arg + 3) != '\0') {
+				cli_report_error(
+						(cli_errinfo_t) {
+								.arg = arg,
+								.value = arg + 2,
+								.errcode = INVALID_OPERAND,
+						},
+						false
+				);
+			}
+
+			// next arg
 			continue;
-		};
-	};
+		}
+	}
 	return dst;
 }

@@ -1,3 +1,6 @@
+#ifndef CLI_H
+#define CLI_H
+
 enum cstd_t {
 	C89,
 	C90,
@@ -28,3 +31,5 @@ struct cli_t {
 };
 
 struct cli_t cli_parse(const int argc, const char *argv[static argc + 1]);
+
+#endif
