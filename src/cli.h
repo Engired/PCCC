@@ -27,4 +27,4 @@ struct cli_t {
 	bool pedantic_gnu;
 };
 
-struct cli_t parse_cli(const int argc, const char *argv[static argc + 1]);
+struct cli_t cli_parse(const int argc, const char *argv[static argc + 1]);

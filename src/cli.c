@@ -29,7 +29,7 @@ static const char *cli_describe_err(const cli_errtype_t code) {
 	};
 }
 
-static void report_cli_error(const cli_errinfo_t error, bool fatal) {
+static void cli_report_error(const cli_errinfo_t error, bool fatal) {
 	// TODO: Colours
 	fprintf(stderr, "%s: %s: ", __progname, fatal ? "fatal error" : "error");
 	fprintf(stderr, cli_describe_err(error.errcode), error.arg, error.value);
@@ -56,7 +56,7 @@ parse_cstd(struct cli_t *dst, const char *const arg, const char *const value) {
 	} else if (strncmp(value, "2y", 2) == 0) {
 		result = C2Y;
 	} else {
-		report_cli_error(
+		cli_report_error(
 			(cli_errinfo_t) {
 				.arg = arg, .value = value, .errcode = INVALID_OPERAND },
 			false
@@ -66,13 +66,14 @@ parse_cstd(struct cli_t *dst, const char *const arg, const char *const value) {
 	dst->cstd = result;
 }
 
-struct cli_t parse_cli(const int argc, const char *argv[static argc + 1]) {
+struct cli_t cli_parse(const int argc, const char *argv[static argc + 1]) {
 	struct cli_t dst = {
 		.cstd = C23,
 		.pedantic_gnu = true,
+		.opt = NONE,
 	};
 	if (argc == 0) {
-		report_cli_error(
+		cli_report_error(
 			(cli_errinfo_t) {
 				.arg = NULL, .value = NULL, .errcode = MISSING_FILE },
 			true
@@ -103,7 +104,7 @@ struct cli_t parse_cli(const int argc, const char *argv[static argc + 1]) {
 				parse_cstd(&dst, arg, value + 3);
 				continue;
 			};
-			report_cli_error(
+			cli_report_error(
 				(cli_errinfo_t) { .arg = arg,
 								  .value = value,
 								  .errcode = strlen(value) ? MISSING_OPERAND
@@ -138,7 +139,7 @@ struct cli_t parse_cli(const int argc, const char *argv[static argc + 1]) {
 					break;
 				};
 				default: {
-					report_cli_error(
+					cli_report_error(
 						(cli_errinfo_t) { .arg = arg,
 										  .value = arg + 2,
 										  .errcode = INVALID_OPERAND },
