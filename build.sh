@@ -16,4 +16,4 @@ if [ -z "${CC:-}" ]; then
 fi
 
 # Reflect any changes you make here in `compile_flags.txt` or clangd won't see them.
-"$CC" -Wall -Wextra -Wpedantic -std=c23 ${CFLAGS:-} compiler.c -c -o compiler
+"$CC" -Wall -Wextra -Wpedantic -std=c23 ${CFLAGS:-} compiler.c -o compiler
