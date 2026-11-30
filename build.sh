@@ -17,5 +17,4 @@ fi
 
 rm -rf build && mkdir build
 
-# Reflect any changes you make here in `compile_flags.txt` or clangd won't see them.
-"$CC" -Wall -Wextra -Wpedantic -std=c23 ${CFLAGS:-} src/compiler.c -o build/compiler
+"$CC" -Wall -Wextra -Wpedantic -Wmissing-field-initializers -std=c23 -g ${CFLAGS:-} src/compiler.c src/cli.c -o build/pccc
