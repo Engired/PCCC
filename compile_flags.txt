@@ -3,3 +3,4 @@
 -Wpedantic
 -std=c23
 -Wmissing-field-initializers
+-Iinclude

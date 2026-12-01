@@ -13,23 +13,23 @@ enum cstd_t {
 
 enum optlevel_t {
 	// -O0
-	NONE,
+	OPT_NONE,
 	// -O1
-	MINIMAL,
+	OPT_MINIMAL,
 	// -O2
-	MODERATE,
+	OPT_MODERATE,
 	// -O3
-	MAXIMUM,
+	OPT_MAXIMUM,
 	// -Os
-	SIZE,
+	OPT_SIZE,
 };
 
 struct cli_t {
 	enum cstd_t cstd;
 	enum optlevel_t opt;
-	bool pedantic_gnu;
+	bool allow_extensions;
 };
 
-struct cli_t cli_parse(const int argc, const char *argv[static argc + 1]);
+struct cli_t cli_parse(const int argc, const char *const argv[static argc + 1]);
 
 #endif
