@@ -1,0 +1,6 @@
+LIBPCAS_1.0 {
+	global:
+		begin_assembler; as_error_to_char;
+	local:
+		*;
+};
