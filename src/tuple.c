@@ -18,6 +18,7 @@ bool parse_arch(
 				return true;
 			}
 			if (strncmp(str, "rm", 2) == 0) {
+				str += 2;
 				if (strncmp(str, "64", 2) == 0) {
 					*off_dst = 5;
 					*dst = ARCH_AARCH64;
@@ -339,6 +340,11 @@ bool parse_os(
 				*dst = OS_WASI;
 				return true;
 			}
+			if (strncmp(str, "64", 2) == 0) {
+				*off_dst = 3;
+				*dst = OS_WINDOWS;
+				return true;
+			}
 			if (strncmp(str, "in", 2) == 0) {
 				str += 2;
 				if (strncmp(str, "dows", 4) == 0) {
@@ -399,6 +405,71 @@ bool parse_env(
 				return true;
 			}
 			return false;
+		case 'g':
+			if (strncmp(str, "nu", 2) == 0) {
+				str += 2;
+				if (strncmp(str, "abi64", 5) == 0) {
+					*off_dst = 8;
+					*dst = ENV_GNU_ABI_64;
+					return true;
+				}
+				if (strncmp(str, "abin32", 6) == 0) {
+					*off_dst = 9;
+					*dst = ENV_GNU_ABI_N32;
+					return true;
+				}
+				if (strncmp(str, "eabi", 4) == 0) {
+					str += 4;
+					if (strncmp(str, "hf", 2) == 0) {
+						str += 2;
+						if (strncmp(str, "t64", 3) == 0) {
+							*off_dst = 12;
+							*dst = ENV_GNU_EABI_HF_TIME_T_64;
+							return true;
+						}
+						*off_dst = 9;
+						*dst = ENV_GNU_EABI_HF;
+						return true;
+					}
+					if (strncmp(str, "t64", 3) == 0) {
+						*off_dst = 10;
+						*dst = ENV_GNU_EABI_TIME_T_64;
+						return true;
+					}
+					*off_dst = 7;
+					*dst = ENV_GNU_EABI;
+					return true;
+				}
+				if (strncmp(str, "f32", 3) == 0) {
+					*off_dst = 6;
+					*dst = ENV_GNU_F32;
+					return true;
+				}
+				if (strncmp(str, "f64", 3) == 0) {
+					*off_dst = 6;
+					*dst = ENV_GNU_F64;
+					return true;
+				}
+				if (strncmp(str, "x32", 3) == 0 || strncmp(str, "_ilp32", 6) == 0) {
+					*off_dst = *str == 'x' ? 6 : 9;
+					*dst = ENV_GNU_ILP32;
+					return true;
+				}
+				if (strncmp(str, "sf", 2) == 0) {
+					*off_dst = 5;
+					*dst = ENV_GNU_SF;
+					return true;
+				}
+				if (strncmp(str, "t64", 3) == 0) {
+					*off_dst = 6;
+					*dst = ENV_GNU_TIME_T_64;
+					return true;
+				}
+				*off_dst = 3;
+				*dst = ENV_GNU;
+				return true;
+			}
+			return false;
 		case 'm':
 			if (strncmp(str, "acabi", 5) == 0) {
 				*off_dst = 6;
@@ -409,6 +480,13 @@ bool parse_env(
 				*off_dst = 7;
 				*dst = ENV_MAVITIX;
 				return true;
+			}
+			if (strncmp(str, "ingw", 4) == 0) {
+				str += 4;
+				*off_dst =
+						strncmp(str, "64", 2) == 0 || strncmp(str, "32", 2) == 0 ? 7 : 5;
+				*dst = ENV_MINGW;
+				return false;
 			}
 			if (strncmp(str, "libc", 4) == 0) {
 				*off_dst = 5;

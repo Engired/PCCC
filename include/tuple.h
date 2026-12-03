@@ -197,6 +197,7 @@ typedef enum Environment {
 	ENV_MAC_ABI, // Apple Mac Catalyst
 	ENV_MAVITIX, // mavitix-libc
 	ENV_MESH,
+	ENV_MINGW,
 	ENV_MISS,
 	ENV_MLIBC, // mlibc
 	ENV_MSVC,	 // msvc
