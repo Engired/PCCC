@@ -191,7 +191,7 @@ bool parse_vendor(
 	if (is_gcc_tuple) {
 		return false;
 	}
-	*off_dst = strchr(str, '-') - str;
+	*off_dst = strchr(str, '-') + 1 - str;
 	*dst = VENDOR_UNKNOWN;
 	return true;
 }
@@ -200,6 +200,7 @@ static
 bool parse_os(
 		operating_system_t *const dst,
 		size_t *const off_dst,
+		const bool is_gcc_tuple,
 		const char *str
 ) {
 	switch (*(str++)) {
@@ -298,6 +299,9 @@ bool parse_os(
 				return true;
 			}
 			if (strncmp(str, "nknown", 6) == 0) {
+				if (is_gcc_tuple) {
+					return false;
+				}
 				*off_dst = 7;
 				*dst = OS_UNKNOWN;
 				return true;
@@ -511,7 +515,7 @@ bool tuple_parse(tuple_t *const dst, const char *str) {
 		return false;
 	}
 	check_valid();
-	if (!parse_os(&dst->os, &offset, str)) {
+	if (!parse_os(&dst->os, &offset, false, str)) {
 		return false;
 	}
 	check_valid();
@@ -540,8 +544,9 @@ bool tuple_parse_gcc_progname(
 		str -= 1;
 	}
 	check_valid();
-	if (!parse_os(&dst->os, &offset, str)) {
-		return false;
+	if (!parse_os(&dst->os, &offset, true, str)) {
+		dst->os = OS_UNKNOWN;
+		str -= 1;
 	}
 	check_valid();
 	if (!parse_env(&dst->env, &offset, str)) {
@@ -549,7 +554,7 @@ bool tuple_parse_gcc_progname(
 	}
 	check_valid();
 	if (dst_progname != NULL) {
-		*dst_progname = str + 1;
+		*dst_progname = str;
 	}
 	return true;
 }

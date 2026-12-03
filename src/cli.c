@@ -130,7 +130,6 @@ struct cli_t cli_default(const char *const progname) {
 	{
 		const char *real_progname;
 		if (!tuple_parse_gcc_progname(&dst.target, &real_progname, progname)) {
-			printf("failure\n");
 			dst.target = tuple_native();
 			real_progname = progname;
 		}

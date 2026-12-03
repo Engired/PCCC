@@ -24,3 +24,5 @@ rm -rf build && mkdir build
 
 ln -s pccc build/cc
 ln -s pccc build/"$(uname -m)-linux-unknown-cc"
+ln -s pccc build/"$(uname -m)-none-elf-cc"
+ln -s pccc build/"$(uname -m)-elf-cc"
