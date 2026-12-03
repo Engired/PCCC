@@ -133,11 +133,15 @@ struct cli_t cli_default(const char *const progname) {
 			dst.target = tuple_native();
 			real_progname = progname;
 		}
-		if (!parse_cstd(&dst.cstd, real_progname + 1)) {
-			if (strcmp(real_progname, "cpp") == 0 ||
-					strcmp(real_progname, "clang-cpp") == 0) {
-				dst.operation = CLI_OP_PREPROCESS;
+		if (*real_progname == 'c') {
+			real_progname++;
+			if (!parse_cstd(&dst.cstd, real_progname)) {
+				if (strcmp(real_progname, "pp") == 0 ||
+						strcmp(real_progname, "lang-cpp") == 0) {
+					dst.operation = CLI_OP_PREPROCESS;
+				}
 			}
+		} else if (strcmp(real_progname, "ld")) {
 		}
 	};
 	return dst;
