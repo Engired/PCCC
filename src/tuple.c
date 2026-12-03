@@ -631,7 +631,7 @@ bool tuple_parse_gcc_progname(
 		return false;
 	}
 	check_valid();
-	if (dst_progname != NULL) {
+	if (dst_progname != nullptr) {
 		*dst_progname = str;
 	}
 	return true;

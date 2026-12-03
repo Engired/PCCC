@@ -153,8 +153,8 @@ cli_parse(const int argc, const char *const argv[static argc + 1]) {
 	if (argc == 0) {
 		cli_report_error(
 				(cli_errinfo_t) {
-						.arg = NULL,
-						.value = NULL,
+						.arg = nullptr,
+						.value = nullptr,
 						.errcode = MISSING_FILE,
 				},
 				true
@@ -163,7 +163,7 @@ cli_parse(const int argc, const char *const argv[static argc + 1]) {
 	}
 	bool seen_double_dash = false;
 	const char *arg;
-	while ((arg = *(argv++)) != NULL) {
+	while ((arg = *(argv++)) != nullptr) {
 		if (seen_double_dash || *arg != '-') {
 			// Handle as operand
 			continue;
@@ -193,7 +193,7 @@ cli_parse(const int argc, const char *const argv[static argc + 1]) {
 		if (strcmp(arg, "target") == 0 || strncmp(arg, "-target=", 8) == 0) {
 			const bool is_long = *arg == '-';
 			const char *const value = is_long ? arg + 8 : *(argv++);
-			if (value == NULL) {
+			if (value == nullptr) {
 				cli_report_error(
 						(cli_errinfo_t) {
 								.arg = arg,
@@ -281,7 +281,7 @@ cli_parse(const int argc, const char *const argv[static argc + 1]) {
 		cli_report_error(
 				(cli_errinfo_t) {
 						.arg = arg,
-						.value = NULL,
+						.value = nullptr,
 						.errcode = UNRECOGNISED_OPTION,
 				},
 				false
