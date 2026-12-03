@@ -1,4 +1,5 @@
 #include "cli.h"
+#include "tuple.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -8,6 +9,7 @@ typedef enum ErrType {
 	MISSING_FILE,
 	MISSING_OPERAND,
 	INVALID_OPERAND,
+	UNRECOGNISED_OPTION,
 } cli_errtype_t;
 
 typedef struct ErrInfo {
@@ -28,6 +30,8 @@ const char *cli_describe_err(const cli_errtype_t code) {
 			return "missing operand for option '-%s'";
 		case INVALID_OPERAND:
 			return "invalid operand '%2$s' for option '-%1$s'";
+		case UNRECOGNISED_OPTION:
+			return "unrecognised option '-%s'";
 		default:
 			return "ice: undocumented cli error type";
 	}
@@ -51,82 +55,98 @@ void cli_report_error(const cli_errinfo_t error, bool fatal) {
 )
 
 static
-void parse_cstd(
-		struct cli_t *dst,
-		const char *const arg,
-		const char *const value
-) {
-	enum cstd_t result;
+bool parse_cstd(enum cstd_t *dst, const char *const value) {
 	char first, second;
 	if ((first = *value) == '\0' || (second = *(value + 1)) == '\0' ||
 			*(value + 2) != '\0') {
-		rpt_inval_oprnd();
-		return;
+		return false;
 	};
 	switch (first) {
 		case '8':
 			switch (second) {
 				case '9':
-					result = C89;
+					*dst = C89;
 					break;
 				default:
-					rpt_inval_oprnd();
-					return;
+					return false;
 			}
 			break;
 		case '9':
 			switch (second) {
 				case '0':
-					result = C90;
+					*dst = C90;
 					break;
 				case '9':
-					result = C99;
+					*dst = C99;
 					break;
 				default:
-					rpt_inval_oprnd();
-					return;
+					return false;
 			}
 			break;
 		case '1':
 			switch (second) {
 				case '1':
-					result = C11;
+					*dst = C11;
 					break;
 				case '7':
-					result = C17;
+					*dst = C17;
 					break;
 				default:
-					rpt_inval_oprnd();
-					return;
+					return false;
 			}
 			break;
 		case '2':
 			switch (second) {
 				case '3':
-					result = C23;
+					*dst = C23;
 					break;
 				case 'y':
-					result = C2Y;
+					*dst = C2Y;
 					break;
 				default:
-					rpt_inval_oprnd();
-					return;
+					return false;
 			}
 			break;
 		default:
-			rpt_inval_oprnd();
-			return;
+			return false;
 	}
-	dst->cstd = result;
+	return true;
+}
+
+static inline
+const char *slice_progname(const char *const progname) {
+	const char *const sep = strrchr(progname, '/');
+	return *sep == '\0' ? progname : sep + 1;
+}
+
+static inline
+struct cli_t cli_default(const char *const progname) {
+	struct cli_t dst;
+
+	dst.opt = OPT_NONE;
+	dst.operation = CLI_OP_FULL;
+	dst.allow_extensions = false;
+
+	{
+		const char *real_progname;
+		if (!tuple_parse_gcc_progname(&dst.target, &real_progname, progname)) {
+			printf("failure\n");
+			dst.target = tuple_native();
+			real_progname = progname;
+		}
+		if (!parse_cstd(&dst.cstd, real_progname + 1)) {
+			if (strcmp(real_progname, "cpp") == 0 ||
+					strcmp(real_progname, "clang-cpp") == 0) {
+				dst.operation = CLI_OP_PREPROCESS;
+			}
+		}
+	};
+	return dst;
 }
 
 struct cli_t
 cli_parse(const int argc, const char *const argv[static argc + 1]) {
-	struct cli_t dst = {
-		.cstd = C23,
-		.allow_extensions = false,
-		.opt = OPT_NONE,
-	};
+	struct cli_t dst = cli_default(slice_progname(*(argv - 1)));
 	if (argc == 0) {
 		cli_report_error(
 				(cli_errinfo_t) {
@@ -153,16 +173,63 @@ cli_parse(const int argc, const char *const argv[static argc + 1]) {
 			continue;
 		}
 
+		if (*arg == 'E' && *(arg + 1) == '\0') {
+			dst.operation = CLI_OP_PREPROCESS;
+			continue;
+		}
+		if (*arg == 'S' && *(arg + 1) == '\0') {
+			dst.operation = CLI_OP_ASM;
+			continue;
+		}
+		if (*arg == 'c' && *(arg + 1) == '\0') {
+			dst.operation = CLI_OP_OBJ;
+			continue;
+		}
+
+		// Replicate Clang's odd `target` option semantics.
+		if (strcmp(arg, "target") == 0 || strncmp(arg, "-target=", 8) == 0) {
+			const bool is_long = *arg == '-';
+			const char *const value = is_long ? arg + 8 : *(argv++);
+			if (value == NULL) {
+				cli_report_error(
+						(cli_errinfo_t) {
+								.arg = arg,
+								.value = value,
+								.errcode = MISSING_OPERAND,
+						},
+						false
+				);
+				// No point continuing if we're out of arguments.
+				break;
+			}
+			// Don't use `dst.target` directly in case this fails
+			tuple_t target;
+			if (!tuple_parse(&target, value)) {
+				rpt_inval_oprnd();
+				continue;
+			}
+			dst.target = target;
+			continue;
+		}
+
 		if (strncmp(arg, "std=", 4) == 0) {
-			const char *const value = arg + 4;
+			const char *value = arg + 4;
 			if (*value == 'c') {
+				value += 1;
+				if (!parse_cstd(&dst.cstd, value)) {
+					rpt_inval_oprnd();
+					continue;
+				}
 				dst.allow_extensions = false;
-				parse_cstd(&dst, arg, value + 1);
 				continue;
 			}
 			if (strncmp(value, "gnu", 3) == 0) {
+				value += 3;
+				if (!parse_cstd(&dst.cstd, value)) {
+					rpt_inval_oprnd();
+					continue;
+				}
 				dst.allow_extensions = true;
-				parse_cstd(&dst, arg, value + 3);
 				continue;
 			}
 			cli_report_error(
@@ -207,6 +274,15 @@ cli_parse(const int argc, const char *const argv[static argc + 1]) {
 			}
 			continue;
 		}
+
+		cli_report_error(
+				(cli_errinfo_t) {
+						.arg = arg,
+						.value = NULL,
+						.errcode = UNRECOGNISED_OPTION,
+				},
+				false
+		);
 	}
 	return dst;
 }

@@ -17,4 +17,10 @@ fi
 
 rm -rf build && mkdir build
 
-"$CC" -Iinclude/ -Wall -Wextra -Wpedantic -Wmissing-field-initializers -std=c23 -g ${CFLAGS:-} src/compiler.c src/cli.c -o build/pccc
+"$CC" -Wall -Wextra -Wpedantic -Wmissing-field-initializers \
+	-std=c23 -g -Iinclude ${CFLAGS:-} \
+	src/compiler.c src/cli.c src/tuple.c \
+	-o build/pccc
+
+ln -s pccc build/cc
+ln -s pccc build/"$(uname -m)-linux-unknown-cc"

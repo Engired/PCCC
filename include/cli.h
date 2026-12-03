@@ -1,6 +1,8 @@
 #ifndef CLI_H
 #define CLI_H
 
+#include "tuple.h"
+
 enum cstd_t {
 	C89,
 	C90,
@@ -24,9 +26,18 @@ enum optlevel_t {
 	OPT_SIZE,
 };
 
+enum cli_operation_t {
+	CLI_OP_PREPROCESS,
+	CLI_OP_ASM,
+	CLI_OP_OBJ,
+	CLI_OP_FULL,
+};
+
 struct cli_t {
+	tuple_t target;
 	enum cstd_t cstd;
 	enum optlevel_t opt;
+	enum cli_operation_t operation;
 	bool allow_extensions;
 };
 
