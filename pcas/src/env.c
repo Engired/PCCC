@@ -17,7 +17,7 @@ void setup_environment(options_t *opt) {
 		// file is cleaned up by the process, I'm not worrying about it
 		FILE *test = fopen(opt->log, "a");
 		if (test == nullptr) {
-			char *msg = strerror(errno);
+			const char *msg = strerror(errno);
 			fputs(msg, stderr);
 			fflush(stderr); // out of principle, not really needed
 			exit(-1);
