@@ -1,5 +1,8 @@
+#include <stdio.h>
+
 #define __LOCAL_VISIBILITY
 #include "args.h"
+#include "as.h"
 
 int main(const int argv, const char *const argc[const static argv + 1]) {
 	aerr_t errcode = parse_args(argv, argc);
@@ -12,7 +15,13 @@ int main(const int argv, const char *const argc[const static argv + 1]) {
 			break;
 	}
 
-	// setup environment from options
+	debug_print_options();
+
+	// hook into global parser symbol, environment is set up there
+	error_t ascode = begin_assembler(&options);
+	if (ascode != EC_OK) {
+		print_asm_error(ascode);
+	}
 
 	return 0;
 }
