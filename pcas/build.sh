@@ -18,4 +18,4 @@ fi
 rm -rf build && mkdir build
 
 "$CC" -Iinclude/ -Wall -Wextra -Wpedantic -Wmissing-field-initializers -std=c23 -g ${CFLAGS:-} \
-			src/main.c src/args.c src/as.c -o build/pcas
+			src/main.c src/args.c src/as.c src/env.c -o build/pcas

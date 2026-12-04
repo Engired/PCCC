@@ -7,12 +7,16 @@
 
 #include "args.h"
 
+// This is for post-compilation status, there is error checking as part of
+// the assembler itself. Ideally there should never be an error coming from
+// CC -> assembler, so there is no way to disable it as of now.
 typedef enum ErrorCode {
 	EC_OK = 0,
 	EC_UNKNOWN,
+	__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_EC_MAX,
 } error_t;
 
-error_t begin_assembler(const options_t *opt);
-const char *asm_error_to_str(error_t err);
+error_t begin_assembler(options_t *opt);
+void print_asm_error(error_t err);
 
 #endif
