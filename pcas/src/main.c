@@ -1,5 +1,3 @@
-#include <stdio.h>
-
 #define __LOCAL_VISIBILITY
 #include "args.h"
 #include "as.h"

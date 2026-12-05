@@ -25,13 +25,7 @@ typedef enum ArgError {
 aerr_t
 parse_args(const int argv, const char *const argc[const static argv + 1]);
 
-static options_t options = {
-	.input = nullptr,
-	.output = nullptr,
-	.log = nullptr,
-	.keep_all = false,
-	.only_preprocess = false,
-};
+extern options_t options;
 
 void debug_print_options();
 

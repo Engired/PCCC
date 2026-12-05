@@ -30,6 +30,14 @@ const char *vers_text = "PCAS version " VERSION;
 		} \
 	}
 
+options_t options = {
+	.input = nullptr,
+	.output = nullptr,
+	.log = nullptr,
+	.keep_all = false,
+	.only_preprocess = false,
+};
+
 #include <stdio.h>
 #include <string.h>
 
